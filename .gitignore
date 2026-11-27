@@ -9,6 +9,7 @@ dep_root*.tgz
 checkra1n*
 payload.c
 src/palera1n
+src/lipn0z
 !xxd-embedded.h
 src/binpack.dmg
 src/ramdisk.dmg

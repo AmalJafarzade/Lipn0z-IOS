@@ -43,9 +43,9 @@ int dfuhelper_thr_running = false;
 static void step(int time, int time2, char *text, bool (*cond)(uint64_t), uint64_t cond_arg) {
     for (int i = time2; i < time; i++) {
 		printf(
-			(palerain_flags & palerain_option_no_colors) 
-			? "\r\033[K%s (%d)" 
-			: BCYN "\r\033[K%s (%d)" CRESET, text, time - i + time2
+			(palerain_flags & palerain_option_no_colors)
+			? "\r\033[K%s (%d)"
+			: BMAG "\r\033[K%s (%d)" CRESET, text, time - i + time2
 		);
         fflush(stdout);
         sleep(1);
@@ -53,8 +53,8 @@ static void step(int time, int time2, char *text, bool (*cond)(uint64_t), uint64
     }
     printf(
 		(palerain_flags & palerain_option_no_colors)
-		? "\r%s (%d)" 
-		: CYN "\r%s (%d)" CRESET, text, time2
+		? "\r%s (%d)"
+		: MAG "\r%s (%d)" CRESET, text, time2
 	);
 	if (time2 == 0) puts("");
 }

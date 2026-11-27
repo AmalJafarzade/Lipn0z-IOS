@@ -17,39 +17,39 @@ static int tui_compare_versions(const char *firstVersion, const char *secondVers
 
 static bool showing_ecid = false;
 
-static char palera1n_logo[17][16] = {
-"       ++       ",
-"      #@@#      ",
-"     +@@@@+     ",
-"    :@@@@@@:    ",
-"    #@@@@@@#    ",
-"   +@@@@@@@@+   ",
-"  :#*@@@@@@*#:  ",
-"  %###@@@@###%  ",
-" .####%@@%####. ",
-" @############@ ",
-"=@@*########*@@=",
-"+@@@@%####%@@@@+",
-":@@@@%%**%%@@@@:",
-" +@@%%*@@*%%@@+ ",        
-"   ++%@@@@%++   ",
-"      :++:      "
+static char palera1n_logo[17][24] = {
+"    @@      @@@@@@@@   ",
+"    @@        @@  @@   ",
+"    @@        @@  @@   ",
+"    @@        @@@@@    ",
+"    @@        @@       ",
+"    @@        @@       ",
+"    @@@@@@@   @@       ",
+"                       ",
+"  ##  ##  ####  ###### ",
+"  ### ## ##  ## ##   ##",
+"  ###### ##  ## ######",
+"  ## ### ##  ## ##   ##",
+"  ##  ##  ####  ######",
+"                       ",
+"  [ lipn0z v2.1 ]     ",
+"  jailbreak tool      "
 };
 
 static char random_quotes[][150] = {
     "panic(cpu 1 caller 0xfffffff0232bd958): SEP Panic",
-    "Now with Apple TV support!",
-    "checkra1n will open source in 2020",
-    "Try running palera1n on a Intel 80486!",
+    "Now with Auto-DFU! No more button stress.",
+    "checkm8 is forever. bootrom bugs never die.",
     "\"iOS 15 with SSV is unhackable\", but here we are.",
     "initproc exited -- exit reason namespace 1 subcode0x7 description: none",
-    "totally not checkra1n",
-    "Because the command line wasn't easy enough",
-    "Checkra1n wrapper?",
+    "Learn by breaking things. Ethically.",
+    "Based on palera1n. Built different.",
+    "Education is the most powerful weapon.",
+    "Security research fork. Use responsibly.",
     ""
 };
 
-#define PALERA1N_URL "https://palera.in"
+#define PALERA1N_URL "github.com/lipn0z"
 
 static int tui_main_nav_selection = 1;
 static bool quick_mode_enabled = false;
@@ -85,38 +85,41 @@ void tui_screen_main_nav(void) {
 }
 
 void tui_screen_main_redraw(void) {
-    PRINTATT(3, 2, "Welcome to palera1n!");
+    SETCOLOR(35, BG_BLACK); /* magenta */
+    PRINTATT(3, 2, "Welcome to Lipn0z!");
+    RESETFONT;
 
     SETCOLOR(FG_WHITE, BG_BLACK);
-    PRINTATT(3, 9, "Made by: Nick Chan, Ploosh, Khcrysalis, Mineek");
-    PRINTATT(3, 10, "staturnz, kok3shidoll, ");
+    PRINTATT(3, 9, "Fork by: godfuzzer (security research)");
+    PRINTATT(3, 10, "Based on palera1n by Nick Chan, ");
     if ((tui_mouse_y == tui_y_offset + 9 && tui_mouse_x >= tui_x_offset + 25 && tui_mouse_x <= tui_x_offset + 25 + 8) || easter_egg) {
         SETCOLORA(FG_BRIGHT_WHITE, BG_BLACK, BOLD);
     }
-    printf("HAHALOSAH");
+    printf("Ploosh et al.");
     RESETFONT;
     SETCOLOR(FG_WHITE, BG_BLACK);
-    PRINTATT(3, 12, "Thanks to: llsc12, nebula,");
-    PRINTATT(3, 13, "nikias (libimobiledevice), checkra1n");
-    PRINTATT(3, 14, "(Siguza, axi0mx, littlelailo et al.), Procursus");
-    PRINTATT(3, 15, "Team (Hayden Seay, Cameron Katri, Keto et.al),");
+    PRINTATT(3, 12, "Credits: checkra1n team, libimobiledevice,");
+    PRINTATT(3, 13, "Procursus, llsc12, nebula, Siguza, axi0mx");
+    PRINTATT(3, 14, "littlelailo, Mineek, staturnz, Khcrysalis");
+    PRINTATT(3, 15, "kok3shidoll, HAHALOSAH, Lrdsnow");
     PRINTATT(80 - (int)sizeof(PALERA1N_URL), 21, PALERA1N_URL);
-    PRINTATT(80 - (int)sizeof("@palera1n"), 20, "@palera1n");
-    PRINTATT(3, 20, "With <3 from HAHALOSAH");
+    PRINTATT(80 - (int)sizeof("@lipn0z"), 20, "@lipn0z");
+    PRINTATT(3, 20, "Educational jailbreak fork. Use responsibly.");
     PRINTATT(3, 21, "Note: Backup your stuff. Use at your own risk.");
     DRAWLINET(2, 22, 78);
     DRAWLINET(2, 3, 50);
 
-    if (supports_bright_colors) {
-        SETCOLOR(FG_BRIGHT_BLACK, BG_BLACK);
-    } else {
-        SETCOLOR(FG_BLUE, BG_BLACK);
-    }
+    SETCOLOR(FG_MAGENTA, BG_BLACK);
     DRAWLINET(2, 11, 50);
     DRAWLINET(2, 16, 50);
 
-    for (int y = 0; y < 16; y++) {
-        PRINTATLENT(80 - 22, y + 4, palera1n_logo[y], 16);
+    SETCOLOR(35, BG_BLACK); /* magenta for logo */
+    for (int y = 0; y < 7; y++) {
+        PRINTATLENT(80 - 24, y + 4, palera1n_logo[y], 22);
+    }
+    SETCOLOR(95, BG_BLACK); /* bright magenta for n0z */
+    for (int y = 7; y < 16; y++) {
+        PRINTATLENT(80 - 24, y + 4, palera1n_logo[y], 22);
     }
 
     SETCOLOR(FG_YELLOW, BG_BLACK);
@@ -130,7 +133,7 @@ void tui_screen_main_redraw(void) {
     } else {
         if (strlen(tui_connected_devices->display_name) == 0) {
             PRINTATT(3, 5, "ERROR: Failed to open device in recovery/DFU mode");
-            PRINTATT(3, 6, "Please reopen palera1n and try again.");
+            PRINTATT(3, 6, "Please reopen Lipn0z and try again.");
         } else if (tui_connected_devices->mode == TUI_DEVICE_MODE_NORMAL) {
             MOVETOT(3, 5);
             int ecid_y;
@@ -188,7 +191,7 @@ void tui_screen_main_redraw(void) {
             tui_can_start = true;
 #else
             PRINTATT(3, 7, "Please connect device in Normal/Recovery mode");
-            PRINTATT(3, 8, "or run palera1n in CLI mode");
+            PRINTATT(3, 8, "or run lipn0z in CLI mode");
             tui_can_start = false;
 #endif
         }

@@ -25,7 +25,7 @@
 
 #ifdef __APPLE__
 int proc_pidpath(int pid, void * buffer, uint32_t buffersize);
-char random_sem_name[sizeof("palera1n.tui_event_semaphore") + 16 + 1];
+char random_sem_name[sizeof("lipn0z.tui_event_semaphore") + 16 + 1];
 #endif
 
 static int tui_state = 0;
@@ -60,8 +60,10 @@ int redraw_screen(void) {
     if (tui_version[0] == 'v') tui_version++;
 
     tui_draw_rectangle(0, 0, 79, 23);
-    MOVETOT((int)(80 - (strlen("[palera1n - Version ]") + strlen(tui_version) ) - 1), 1);
-    printf("[palera1n - Version %s]", tui_version);
+    SETCOLOR(95, BG_BLACK); /* bright magenta */
+    MOVETOT((int)(80 - (strlen("[Lipn0z - Version ]") + strlen(tui_version) ) - 1), 1);
+    printf("[Lipn0z - Version %s]", tui_version);
+    RESETFONT;
     SETCOLOR(FG_WHITE, BG_BLACK);
     switch(tui_state) {
     case MAIN_SCREEN:
@@ -229,6 +231,7 @@ out:
 
 void tui_draw_rectangle(int x1, int y1, int x2, int y2) {
     if (x1 == x2 || y1 == y2) return;
+    SETCOLOR(35, BG_BLACK); /* magenta border */
     DSGON;
     MOVETOT(x1 + 1, y1 + 1);
     printf("%c", 0x6C);

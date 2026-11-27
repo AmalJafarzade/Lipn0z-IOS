@@ -70,7 +70,7 @@ static int connected_normal_mode(const usbmuxd_device_info_t *usbmuxd_device) {
 	if (strcmp(dev.CPUArchitecture, "arm64")) {
 		devinfo_free(&dev);
 		LOG(LOG_WARNING, "Ignoring non-arm64 device...");
-		LOG(LOG_WARNING, "palera1n doesn't and never will work on A12+ (arm64e)");
+		LOG(LOG_WARNING, "Lipn0z (palera1n) doesn't and never will work on A12+ (arm64e)");
 		return -1;
 	}
 
@@ -152,11 +152,20 @@ static void* connected_recovery_mode(struct irecv_device_info* info) {
 		return NULL;
 	}
 #if !defined(DFUHELPER_AUTO_ONLY)
-	if (IS_APPLE_TV_4K) {
-		LOG(LOG_INFO, "Depending on your connection method, you might need to press a button on your cable/board during reboot");
+	if (palerain_flags & palerain_option_auto_dfu) {
+		LOG(LOG_INFO, "[Lipn0z] Auto-DFU mode: skipping Enter prompt");
+		if (USES_VOLUME_DOWN_FOR_DFU)
+			LOG(LOG_INFO, "[Lipn0z] Hold volume down + side button NOW (auto-starting in 3s)");
+		else
+			LOG(LOG_INFO, "[Lipn0z] Hold home + power button NOW (auto-starting in 3s)");
+		step(3, 0, "Starting DFU sequence", NULL, 0);
+	} else {
+		if (IS_APPLE_TV_4K) {
+			LOG(LOG_INFO, "Depending on your connection method, you might need to press a button on your cable/board during reboot");
+		}
+		LOG(LOG_INFO, "Press Enter when ready for DFU mode");
+		getchar();
 	}
-	LOG(LOG_INFO, "Press Enter when ready for DFU mode");
-	getchar();
 #endif
 	if (IS_APPLETV) {
 		if (IS_APPLE_TV_HD) {
@@ -213,9 +222,14 @@ static void* connected_recovery_mode(struct irecv_device_info* info) {
 		}
 	}
 	if (get_ecid_wait_for_dfu() == ecid) {
-		LOG(LOG_WARNING, "Whoops, device did not enter DFU mode");
-		LOG(LOG_INFO, "Waiting for device to reconnect...");
 		set_ecid_wait_for_dfu(0);
+		if (palerain_flags & palerain_option_auto_dfu) {
+			LOG(LOG_WARNING, "[Lipn0z] DFU failed, will auto-retry when device reconnects in recovery");
+			LOG(LOG_INFO, "[Lipn0z] Release all buttons and wait...");
+		} else {
+			LOG(LOG_WARNING, "Whoops, device did not enter DFU mode");
+			LOG(LOG_INFO, "Waiting for device to reconnect...");
+		}
 		return NULL;
 	}
 	set_ecid_wait_for_dfu(0);

@@ -60,6 +60,7 @@ static struct option longopts[] = {
 	{"tui", no_argument, NULL, 't'},
 #endif
 	{"cli", no_argument, NULL, palerain_option_case_cli},
+	{"auto-dfu", no_argument, NULL, 'A'},
 	{NULL, 0, NULL, 0}
 };
 
@@ -67,7 +68,7 @@ static int usage(int e, char* prog_name)
 {
 	fprintf(stderr,
 	"Usage: %s [-"
-	"DEhpvVldsSTLRnPI"
+	"ADEhpvVldsSTLRnPI"
 #ifdef DEV_BUILD
 			"12"
 #endif
@@ -78,8 +79,10 @@ static int usage(int e, char* prog_name)
 			"t"
 #endif
 			"] [-e boot arguments] [-k Pongo image] [-o overlay file] [-r ramdisk file] [-K KPF file] [-i checkra1n file]\n"
-			"Copyright (C) 2024, palera1n team, All Rights Reserved.\n\n"
+			"Lipn0z - Educational fork of palera1n\n"
+			"Copyright (C) 2024, palera1n team. Fork by godfuzzer.\n\n"
 			"iOS/iPadOS/tvOS 15-26, bridgeOS 5-10 arm64 jailbreaking tool\n\n"
+			"\t-A, --auto-dfu\t\t\t\t[Lipn0z] Auto-DFU: skip Enter prompt, auto-retry on failure\n"
 			"\t--version\t\t\t\tPrint version\n"
 			"\t--force-revert\t\t\t\tRemove jailbreak\n"
 			"\t--force-enable-ssv\t\t\tForce SSV detection to result in YES\n"
@@ -139,7 +142,7 @@ int optparse(int argc, char* argv[]) {
 	int opt;
 	int index;
 	while ((opt = getopt_long(argc, argv,
-	"DEhpvVlLdsSTtRnPIe:o:r:K:k:i:"
+	"ADEhpvVlLdsSTtRnPIe:o:r:K:k:i:"
 #ifdef DEV_BUILD
 	"12"
 #endif
@@ -149,6 +152,9 @@ int optparse(int argc, char* argv[]) {
 	,longopts, NULL)) != -1)
 	{
 		switch (opt) {
+		case 'A':
+			palerain_flags |= palerain_option_auto_dfu;
+			break;
 #ifdef ROOTFUL
 		case 'B':
 			palerain_flags |= palerain_option_setup_partial_root;

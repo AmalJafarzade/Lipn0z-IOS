@@ -152,11 +152,11 @@ $(OBJDIR)/%.c.o: $(GENDIR)/gen-%.c $(wildcard ../include/*.h)
 $(OBJDIR)/%.c.o: %.c $(wildcard ../include/*.h)
 	$(CC) $(CFLAGS) -c -o $@ $<
 
-palera1n: $(OBJS)
-	$(CC) $(CFLAGS) $(LDFLAGS) $(OBJS) $(LIBS) -o palera1n
+palera1n lipn0z: $(OBJS)
+	$(CC) $(CFLAGS) $(LDFLAGS) $(OBJS) $(LIBS) -o lipn0z
 ifeq (,$(findstring macosx, $(CFLAGS)))
 ifneq (,$(findstring version-min=, $(CFLAGS)))
-	$(LDID) -Susb.xml palera1n
+	$(LDID) -Susb.xml lipn0z
 endif
 endif
 
@@ -182,7 +182,7 @@ $(RESOURCES_DIR)/Pongo.bin:
 	curl -Lfo $@ https://cdn.nickchan.lol/palera1n/artifacts/kpf/iOS15/Pongo.bin
 
 clean:
-	rm -rf $(OBJDIR)/*.o $(GENDIR)/*.c $(GENDIR)/*.o palera1n palera1n.dSYM $(RESOURCES_DIR)/libcheckra1nhelper.dylib
+	rm -rf $(OBJDIR)/*.o $(GENDIR)/*.c $(GENDIR)/*.o palera1n lipn0z palera1n.dSYM lipn0z.dSYM $(RESOURCES_DIR)/libcheckra1nhelper.dylib
 	$(MAKE) -C tools clean
 
 distclean: clean

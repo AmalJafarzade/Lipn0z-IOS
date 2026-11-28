@@ -8,6 +8,10 @@ SSH_PORT=2222
 SSH_PASS="alpine"
 DEVICE_PORT=44
 
+echo "[Lipn0z] Make sure you have installed bootstrap from the loader app first!"
+echo "[Lipn0z] Press Enter to continue, or Ctrl+C to cancel..."
+read -r
+
 if [ ! -f "$DEB" ]; then
     echo "[Lipn0z] lipn0z-loader.deb not found"
     exit 1

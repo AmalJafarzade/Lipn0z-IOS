@@ -34,7 +34,7 @@
 
 unsigned int verbose = 0;
 /* we want to write to them so don't use string literals */
-char xargs_cmd[0x270] = { 'x', 'a', 'r', 'g', 's', '\0' }, 
+char xargs_cmd[0x270] = { 'x', 'a', 'r', 'g', 's', '\0' },
 	palerain_flags_cmd[0x30] = { 'd', 'e', 'a', 'd', 'b', 'e', 'e', 'f', '\0' };
 extern char** environ;
 
@@ -100,7 +100,7 @@ static int palera1n(int argc, char *argv[], char *envp[]) {
 	saved_argc = argc;
 	saved_argv = argv;
 	saved_envp = envp;
-	
+
 	print_credits();
 	int ret = 0;
 	pthread_mutex_init(&log_mutex, NULL);
@@ -134,38 +134,50 @@ static int palera1n(int argc, char *argv[], char *envp[]) {
 	if (!(palerain_flags & palerain_option_device_info))
 		LOG(LOG_INFO, "Waiting for devices");
 
-	if (getenv("USBMUXD_SOCKET_ADDRESS") == NULL && access("/var/run/usbmuxd", F_OK) != 0) 
+	if (getenv("USBMUXD_SOCKET_ADDRESS") == NULL && access("/var/run/usbmuxd", F_OK) != 0)
 		LOG(LOG_WARNING, "/var/run/usbmuxd not found, normal mode device detection will not work.");
-	
-	pthread_create(&pongo_thread, NULL, pongo_helper, NULL);
-	pthread_create(&dfuhelper_thread, NULL, dfuhelper, NULL);
-	pthread_join(dfuhelper_thread, NULL);
-	set_spin(0);
-	if ((palerain_flags & (palerain_option_dfuhelper_only | 
-											  palerain_option_reboot_device  | 
-											  palerain_option_exit_recovery  | 
-											  palerain_option_enter_recovery | 
-											  palerain_option_device_info)
-								 ) || device_has_booted)
-		goto normal_exit;
-	pthread_cancel(pongo_thread);
-	pthread_join(pongo_thread, NULL);
+
 	{
-		int max_retries = 3;
-		int attempt;
-		for (attempt = 1; attempt <= max_retries; attempt++) {
+		int max_cycles = 5;
+		int cycle;
+		for (cycle = 1; cycle <= max_cycles; cycle++) {
+			if (cycle > 1) {
+				LOG(LOG_INFO, "[Lipn0z] =========================================");
+				LOG(LOG_INFO, "[Lipn0z] Full retry cycle %d/%d", cycle, max_cycles);
+				LOG(LOG_INFO, "[Lipn0z] Waiting for device to reconnect...");
+				LOG(LOG_INFO, "[Lipn0z] =========================================");
+				device_has_booted = false;
+				sleep(2);
+			}
+
+			pthread_create(&pongo_thread, NULL, pongo_helper, NULL);
+			pthread_create(&dfuhelper_thread, NULL, dfuhelper, NULL);
+			pthread_join(dfuhelper_thread, NULL);
+			set_spin(0);
+
+			if ((palerain_flags & (palerain_option_dfuhelper_only |
+				palerain_option_reboot_device |
+				palerain_option_exit_recovery |
+				palerain_option_enter_recovery |
+				palerain_option_device_info)
+			) || device_has_booted)
+				goto normal_exit;
+
+			pthread_cancel(pongo_thread);
+			pthread_join(pongo_thread, NULL);
+
 			ret = exec_checkra1n();
 			if (ret == 0) break;
-			if (attempt < max_retries) {
-				LOG(LOG_WARNING, "[Lipn0z] Exploit failed (attempt %d/%d), retrying in 3s...", attempt, max_retries);
-				LOG(LOG_INFO, "[Lipn0z] Tip: use a USB-A cable for better reliability on macOS");
-				sleep(3);
+
+			if (cycle < max_cycles) {
+				LOG(LOG_WARNING, "[Lipn0z] Exploit failed (cycle %d/%d)", cycle, max_cycles);
+				LOG(LOG_INFO, "[Lipn0z] Device will reboot, auto-retrying full DFU->exploit cycle");
+				LOG(LOG_INFO, "[Lipn0z] Tip: USB-A cable improves reliability on macOS");
+			} else {
+				LOG(LOG_ERROR, "[Lipn0z] Exploit failed after %d full cycles", max_cycles);
+				LOG(LOG_ERROR, "[Lipn0z] Try: USB-A cable, different port, or run on Linux");
+				goto cleanup;
 			}
-		}
-		if (ret != 0) {
-			LOG(LOG_ERROR, "[Lipn0z] Exploit failed after %d attempts", max_retries);
-			LOG(LOG_ERROR, "[Lipn0z] Try: USB-A cable, different port, or run on Linux");
-			goto cleanup;
 		}
 	}
 

@@ -165,13 +165,13 @@ setenv_ra1n:
 	pid_t pid;
 	posix_spawn_file_actions_t action;
     posix_spawn_file_actions_init(&action);
-#ifdef TUI
-	if (tui_is_jailbreaking) {
-		// silence checkra1n
-		posix_spawn_file_actions_addopen(&action, 1, "/dev/null", O_WRONLY, 0);
-		posix_spawn_file_actions_addopen(&action, 2, "/dev/null", O_WRONLY, 0);
+	{
+		char logpath[256];
+		snprintf(logpath, sizeof(logpath), "%s/lipn0z_checkra1n.log", tmpdir);
+		posix_spawn_file_actions_addopen(&action, 1, logpath, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+		posix_spawn_file_actions_adddup2(&action, 1, 2);
+		LOG(LOG_INFO, "checkra1n output → %s", logpath);
 	}
-#endif
 	ret = posix_spawn(&pid, checkra1n_path, &action, NULL, (char* []){
 		checkra1n_path,
 		args,

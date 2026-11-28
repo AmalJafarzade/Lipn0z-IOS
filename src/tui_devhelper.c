@@ -83,8 +83,8 @@ static int tui_connected_normal_mode(const usbmuxd_device_info_t *usbmuxd_device
         tui_dev->arm64 = true;
     }
     snprintf(tui_dev->version, sizeof(tui_dev->version), "%s", dev.productVersion);
-	if (!strncmp(dev.productType, "iPhone10,", strlen("iPhone10,"))) {
-		tui_dev->requires_passcode_disabled = true;
+	if (!getenv("PALERA1N_BYPASS_PASSCODE_CHECK") &&
+		!strncmp(dev.productType, "iPhone10,", strlen("iPhone10,"))) {
 		unsigned char passcode_state = 0;
 		ret = passstat_cmd(&passcode_state, usbmuxd_device->udid);
 		if (ret != 0) {
@@ -94,6 +94,7 @@ static int tui_connected_normal_mode(const usbmuxd_device_info_t *usbmuxd_device
 			return -1;
 		}
 		tui_dev->passcode_state = passcode_state;
+		tui_dev->requires_passcode_disabled = passcode_state ? true : false;
     }
 
 	//enter_recovery_cmd(usbmuxd_device->udid);

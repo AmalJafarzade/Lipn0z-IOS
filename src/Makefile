@@ -204,12 +204,7 @@ $(RESOURCES_DIR)/ramdisk.dmg:
 	curl -Lfo $@ https://cdn.nickchan.lol/palera1n/c-rewrite/deps/ramdisk.dmg
 
 $(RESOURCES_DIR)/binpack.dmg:
-	@if [ -f ../lipn0z-loader/binpack.dmg ]; then \
-		echo "[Lipn0z] Using pre-built binpack with Lipn0z loader"; \
-		cp ../lipn0z-loader/binpack.dmg $@; \
-	else \
-		curl -Lfo $@ https://cdn.nickchan.lol/palera1n/c-rewrite/deps/binpack.dmg; \
-	fi
+	curl -Lfo $@ https://cdn.nickchan.lol/palera1n/c-rewrite/deps/binpack.dmg
 
 $(RESOURCES_DIR)/Pongo.bin:
 	curl -Lfo $@ https://cdn.nickchan.lol/palera1n/artifacts/kpf/iOS15/Pongo.bin

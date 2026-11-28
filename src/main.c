@@ -21,6 +21,7 @@
 #include <spawn.h>
 #include <sys/mman.h>
 #include <time.h>
+#include <libgen.h>
 
 #include <libimobiledevice/libimobiledevice.h>
 
@@ -169,6 +170,23 @@ static int palera1n(int argc, char *argv[], char *envp[]) {
 		sleep(1);
 	}
 normal_exit:
+#ifdef ROOTFUL
+	if (device_has_booted && !(palerain_flags & palerain_option_setup_rootful)) {
+		char loader_script[PATH_MAX];
+		char *exe_dir = dirname(strdup(saved_argv[0]));
+		snprintf(loader_script, sizeof(loader_script), "%s/../lipn0z-loader/install-loader.sh", exe_dir);
+		if (access(loader_script, X_OK) == 0) {
+			LOG(LOG_INFO, "[Lipn0z] Installing Lipn0z loader on device...");
+			system(loader_script);
+		} else {
+			snprintf(loader_script, sizeof(loader_script), "%s/lipn0z-loader/install-loader.sh", exe_dir);
+			if (access(loader_script, X_OK) == 0) {
+				LOG(LOG_INFO, "[Lipn0z] Installing Lipn0z loader on device...");
+				system(loader_script);
+			}
+		}
+	}
+#endif
 cleanup:
 	if (override_kpf.magic == OVERRIDE_MAGIC) {
 		munmap(override_kpf.ptr, (size_t)override_kpf.len);

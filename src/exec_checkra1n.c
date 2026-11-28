@@ -201,7 +201,9 @@ setenv_ra1n:
 		free(checkra1n_path);
 		checkra1n_path = NULL;
 	}
-	waitpid(pid, NULL, 0);
+	int status = 0;
+	waitpid(pid, &status, 0);
+	int checkra1n_exit = WIFEXITED(status) ? WEXITSTATUS(status) : -1;
 	if (!external_pongo && pongo_path != NULL) {
 		unlink(pongo_path);
 	}
@@ -216,5 +218,8 @@ setenv_ra1n:
 		libcheckra1nhelper_dylib_path = NULL;
 	}
 #endif
-	return 0;
+	if (checkra1n_exit != 0) {
+		LOG(LOG_WARNING, "[Lipn0z] checkra1n exited with code %d", checkra1n_exit);
+	}
+	return checkra1n_exit;
 }

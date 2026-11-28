@@ -56,8 +56,24 @@ static void *tui_jailbreak_thread(void *arg) {
     tui_jailbreak_status = "Running exploit";
     tui_jailbreak_status_changed();
 
-    if (exec_checkra1n() != 0) {
-        tui_jailbreak_status = "ERROR: Failed to run exploit";
+    int max_retries = 3;
+    int exploit_ret = -1;
+    for (int attempt = 1; attempt <= max_retries; attempt++) {
+        exploit_ret = exec_checkra1n();
+        if (exploit_ret == 0) break;
+        if (attempt < max_retries) {
+            char retry_msg[64];
+            snprintf(retry_msg, sizeof(retry_msg),
+                "Exploit failed, retrying (%d/%d)...", attempt, max_retries);
+            tui_jailbreak_status = retry_msg;
+            tui_jailbreak_status_changed();
+            sleep(3);
+            tui_jailbreak_status = "Running exploit";
+            tui_jailbreak_status_changed();
+        }
+    }
+    if (exploit_ret != 0) {
+        tui_jailbreak_status = "ERROR: Exploit failed. Try USB-A cable or Linux";
         tui_jailbreak_status_changed();
         pthread_exit(NULL);
         return NULL;

@@ -150,7 +150,24 @@ static int palera1n(int argc, char *argv[], char *envp[]) {
 		goto normal_exit;
 	pthread_cancel(pongo_thread);
 	pthread_join(pongo_thread, NULL);
-	if (exec_checkra1n()) goto cleanup;
+	{
+		int max_retries = 3;
+		int attempt;
+		for (attempt = 1; attempt <= max_retries; attempt++) {
+			ret = exec_checkra1n();
+			if (ret == 0) break;
+			if (attempt < max_retries) {
+				LOG(LOG_WARNING, "[Lipn0z] Exploit failed (attempt %d/%d), retrying in 3s...", attempt, max_retries);
+				LOG(LOG_INFO, "[Lipn0z] Tip: use a USB-A cable for better reliability on macOS");
+				sleep(3);
+			}
+		}
+		if (ret != 0) {
+			LOG(LOG_ERROR, "[Lipn0z] Exploit failed after %d attempts", max_retries);
+			LOG(LOG_ERROR, "[Lipn0z] Try: USB-A cable, different port, or run on Linux");
+			goto cleanup;
+		}
+	}
 
 	if ((palerain_flags & (palerain_option_pongo_exit | palerain_option_demote)))
 		goto normal_exit;

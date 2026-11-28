@@ -22,27 +22,6 @@ static void disable_usb_autosuspend(void) {
         LOG(LOG_WARNING, "[Lipn0z] Could not disable USB autosuspend (not root?)");
 }
 
-static void reset_usb_ports(void) {
-    DIR *d = opendir("/sys/bus/usb/devices");
-    if (!d) return;
-    struct dirent *ent;
-    int count = 0;
-    while ((ent = readdir(d)) != NULL) {
-        if (ent->d_name[0] == '.') continue;
-        char path[512];
-        snprintf(path, sizeof(path), "/sys/bus/usb/devices/%s/authorized", ent->d_name);
-        struct stat st;
-        if (stat(path, &st) != 0) continue;
-        write_sysfs(path, "0");
-        usleep(50000);
-        write_sysfs(path, "1");
-        count++;
-    }
-    closedir(d);
-    if (count > 0)
-        LOG(LOG_VERBOSE2, "[Lipn0z] Reset %d USB port(s)", count);
-}
-
 static void setup_udev_apple(void) {
     const char *rule = "SUBSYSTEM==\"usb\", ATTR{idVendor}==\"05ac\", MODE=\"0666\"\n";
     const char *path = "/etc/udev/rules.d/99-lipn0z-apple.rules";
@@ -64,8 +43,6 @@ void lipn0z_prepare_usb(void) {
     LOG(LOG_INFO, "[Lipn0z] Preparing USB for exploit...");
     disable_usb_autosuspend();
     setup_udev_apple();
-    reset_usb_ports();
-    usleep(500000);
     LOG(LOG_INFO, "[Lipn0z] USB ready");
 }
 

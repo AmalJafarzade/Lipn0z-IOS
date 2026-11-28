@@ -1,133 +1,137 @@
-# palera1n
-[![GitHub Release](https://img.shields.io/github/v/release/palera1n/palera1n?include_prereleases)](https://github.com/palera1n/palera1n/releases)
-[![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/palera1n/palera1n/total)](https://github.com/palera1n/palera1n/releases)
-[![GitHub License](https://img.shields.io/github/license/palera1n/palera1n?color=%23C96FAD)](https://github.com/palera1n/palera1n/blob/main/LICENSE)
+# Lipn0z
 
+**palera1n fork with auto-DFU, purple TUI, and full Lipn0z branding**
 
-Jailbreak for A8 through A11, T2 devices, on iOS/iPadOS/tvOS 15.0, bridgeOS 5.0 and higher.
+> Educational/pentest jailbreak tool for checkm8-vulnerable iOS devices (A8–A11, iOS 15.0+)
 
+![License](https://img.shields.io/badge/license-MIT-purple)
+![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux-blue)
 
+## Features
 
+- **Auto-DFU mode** (`-A` flag) — skips manual "Press Enter" prompt, auto-starts DFU countdown
+- **Auto-retry** — exploit failure automatically retries the full DFU→exploit cycle (up to 5 times)
+- **Purple/magenta TUI** — custom themed terminal interface with Lipn0z branding
+- **On-device branding** — Lipn0z loader app with custom purple icon on the jailbroken device
+- **Passcode bypass** — `PALERA1N_BYPASS_PASSCODE_CHECK=1` env var works in both CLI and TUI modes
+- **Clean logs** — checkra1n output redirected to log file, keeps terminal/TUI clean
 
-| ![Screenshot of macOS Terminal.app](assets/image-1.png)	| 
-|:--:												| 
-| A screenshot of palera1n being used in a Terminal | 
+## Supported Devices
 
-## Device Support
+| Chip | Devices | Notes |
+|------|---------|-------|
+| A8 | iPhone 6, iPad mini 4 | |
+| A8X | iPad Air 2 | |
+| A9 | iPhone 6s/SE, iPad (2017) | |
+| A9X | iPad Pro (1st gen) | |
+| A10 | iPhone 7, iPad (6th/7th gen) | |
+| A10X | iPad Pro (2nd gen), Apple TV 4K | |
+| A11 | iPhone 8/X | USB-A cable recommended, Linux preferred |
 
-<!--- Mobile --->
+**iOS 15.0 – 17.x** supported (semi-tethered)
 
-| iPhone(s)                 | iPad(s)                        		| iPod(s)   					| Apple TV(s) 					|
-|-							|-										|-								|-								|
-| iPhone 6s                 | iPad mini 4							| iPod Touch (7th generation)	| Apple TV HD                 	|
-| iPhone 6s Plus            | iPad (5th generation)					|								| Apple TV 4K (1st generation)	|
-| iPhone SE (2016)          | iPad (6th generation)					|								|								|
-| iPhone 7                  | iPad (7th generation)					|								|								|
-| iPhone 7 Plus             | iPad Pro (9.7")						|								|								|
-| iPhone 8                  | iPad Pro (12.9") (1st generation)		|								|								|
-| iPhone 8 Plus             | iPad Pro (10.5")						|								|								|
-| iPhone X                  | iPad Pro (12.9") (2nd generation)		|								|								|
-|                           | iPad Air 2		|								|								|
+## Quick Start
 
+### macOS
 
-> Note that on `A11` (iPhone X, 8, 8 Plus), **you must disable your passcode while in the jailbroken state** (on iOS 16, you need to **reset your device** before proceeding with palera1n).
+```bash
+# Install dependencies
+brew install libimobiledevice libirecovery usbmuxd libplist mbedtls readline openssl
 
-<!--- T2 --->
-<details>
-<summary>Apple T2 Device Support (click to expand)</summary>
+# Build
+cd src
+make TARGET_OS=Darwin TUI=1
 
-| Apple T2              	|
-|-							|
-| Apple T2 iMac20,1         |
-| Apple T2 iMac20,2         |
-| 			              	|
-| Apple T2 MacBookAir8,1    |
-| Apple T2 MacBookAir8,2    |
-| Apple T2 MacBookAir9,1    |
-| 			              	|
-| Apple T2 MacBookPro15,1   |
-| Apple T2 MacBookPro15,2   |
-| Apple T2 MacBookPro15,3   |
-| Apple T2 MacBookPro15,4   |
-| Apple T2 MacBookPro16,1   |
-| Apple T2 MacBookPro16,2   |
-| Apple T2 MacBookPro16,3   |
-| Apple T2 MacBookPro16,4   |
-| 			              	|
-| Apple T2 iMacPro1,1       |
-| Apple T2 Macmini8,1       |
-| Apple T2 MacPro7,1        |
-|			              	|
-| iBridge2,11 (Unknown Mac) |
-| iBridge2,13 (Unknown Mac) |
-
-
-
-</details>
-
-
-## Computer Requirements
-1. **USB-A** cables are recommended to use, USB-C to may have issues with palera1n and getting into DFU mode.
-> Due to USB-C cables having different accessory IDs, your device may not be able to be recognized when using USB-C due to not being able to assert to its USB voltage pin.
-
-2. **Linux or macOS computer**
-> AMD CPUs (not AMD Mobile) have an issue where it causes them to have a very low success rate with checkm8 exploit. It is not recommended that you use them with palera1n.
-
-> USB-C port on Apple Silicon Macs *may* require manual unplugging and replugging of the lightning cable after checkm8 exploit. This problem may be solved by connecting via USB hub, though extensions can vary.
-
-## Usage 
-```
-Usage: palera1n [-DEhpvVdsSLRnPI] [-e boot arguments] [-k Pongo image] [-o overlay file] [-r ramdisk file] [-K KPF file] [-i checkra1n file]
-
-	--version				Print version
-	--force-revert				Remove jailbreak
-	-d, --demote				Demote
-	-D, --dfuhelper				Exit after entering DFU
-	-e, --boot-args <boot arguments>	XNU boot arguments
-	-E, --enter-recovery			Enter recovery mode
-	-h, --help				Show this help
-	-i, --override-checkra1n <file>		Override checkra1n
-	-k, --override-pongo <file>		Override Pongo image
-	-K, --override-kpf <file>		Override kernel patchfinder
-	-L, --jbinit-log-to-file		Make jbinit log to /cores/jbinit.log (can be read from sandbox while jailbroken)
-	-n, --exit-recovery			Exit recovery mode
-	-I, --device-info			Print info about the connected device
-	-o, --override-overlay <file>		Override overlay
-	-p, --pongo-shell			Boots to PongoOS shell
-	-P, --pongo-full			Boots to a PongoOS shell with default images already uploaded
-	-r, --override-ramdisk <file>		Override ramdisk
-	-R, --reboot-device			Reboot connected device in normal mode
-	-s, --safe-mode				Enter safe mode
-	-S, --no-colors				Disable colors on the command line
-	-v, --debug-logging			Enable debug logging
-		  This option can be repeated for extra verbosity.
-	-V, --verbose-boot			Verbose boot
-
-Environmental variables:
-	TMPDIR		temporary diretory (path the built-in checkra1n will be extracted to)
+# Run (A11 devices need passcode bypass)
+sudo PALERA1N_BYPASS_PASSCODE_CHECK=1 ./lipn0z -A
 ```
 
-## Installing
-Visit https://palera.in
+### Linux (recommended for A11)
 
-## Disclaimers
-We are **NOT** responsible for any data loss, or the result of a device being bricked. When using palera1n, the user should accept responsibility if anything happens to their device during the process.
-- If your device is stuck in recovery, please run futurerestore `--exit-recovery`, or use `irecovery -n`, or `palera1n -n`.
-- If you're unable to get out of recovery via these methods please restore with iTunes or Finder.
-- palera1n **will not work** in VirtualBox, VMware or any virtual machine that doesn't support PCI passthrough.
+```bash
+# Install dependencies (Ubuntu/Debian)
+sudo apt install libimobiledevice-dev libirecovery-dev usbmuxd libplist-dev \
+  libmbedtls-dev libreadline-dev libusb-1.0-0-dev
+
+# Build
+cd src
+make TARGET_OS=Linux TUI=1
+
+# Run
+sudo ./lipn0z -A
+```
+
+## Usage
+
+```
+Lipn0z (based on palera1n)
+
+Usage: lipn0z [-AdDEfhlnOpRsSvV] [-e boot-args] [-k pongo] [-o overlay] [-r ramdisk] [-K kpf]
+
+Options:
+  -A, --auto-dfu          Auto-DFU mode (skip Enter prompt, auto-countdown)
+  -d, --demote            Set nonce and demote device
+  -D, --dfuhelper-only    Exit after entering DFU
+  -e, --boot-args <args>  XNU boot arguments
+  -E, --enter-recovery    Enter recovery mode
+  -f, --fakefs            Boot with fakefs (rootful)
+  -h, --help              Show help
+  -k, --override-pongo    Override PongoOS image
+  -K, --override-kpf      Override KPF
+  -l, --rootless           Boot rootless (default)
+  -n, --no-colors          Disable colors
+  -o, --override-overlay   Override overlay
+  -O, --device-info        Print device info and exit
+  -p, --pongo-exit         Exit after PongoOS
+  -r, --override-ramdisk   Override ramdisk
+  -R, --reboot-device      Reboot device
+  -s, --safe-mode           Enable safe mode
+  -S, --no-install          Skip bootstrap install
+  -v, --verbose             Increase verbosity (use -v -v for more)
+  -V, --version             Print version
+  --cli                     Force CLI mode (disable TUI)
+  --tui                     Force TUI mode
+```
+
+## A11 Notes (iPhone 8/X)
+
+A11 devices on iOS 16+ have SEP passcode restrictions:
+
+- **Must factory reset** before jailbreaking
+- **Never set a passcode** after reset
+- Use `PALERA1N_BYPASS_PASSCODE_CHECK=1` if the check fires incorrectly
+- **USB-A cable strongly recommended** on macOS (USB-C has timing issues)
+- **Linux is more reliable** for A11 due to libusb vs IOKit differences
 
 ## Troubleshooting
-Make sure you're following the guides provided [here](https://palera.in), also when asking for support make sure you provide full details on your device, such as:
-- iPhone/iPad/iPod/Apple TV
-- iOS Version
-- Passcode enabled?
-- Verbose from palera1n (specifying `-Vv` within palera1n)
-- Panic logs, if panicked then send latest `panic-full` log from your device.
 
-Create an issue here: https://github.com/palera1n/palera1n/issues/new/choose
+### Exploit timeout on macOS
+```
+Timed out waiting for download mode (error code: -status_exploit_timeout_error)
+```
+- Use a **USB-A to Lightning** cable (not USB-C)
+- Try a different USB port
+- Lipn0z will auto-retry up to 5 times
+- If still failing, **use Linux**
+
+### Device stuck after failed exploit
+Force restart: **Volume Up** (tap) → **Volume Down** (tap) → **Side button** (hold until Apple logo)
+
+### Check exploit logs
+```bash
+cat /tmp/lipn0z_checkra1n.log
+```
 
 ## Credits
 
-[All credits for palera1n can be found here](https://palera.in/)
+- **Lipn0z fork** by godfuzzer (educational/pentest fork)
+- **palera1n** by Nick Chan, Ploosh, Khcrysalis, Mineek, staturnz, kok3shidoll, HAHALOSAH
+- **checkra1n** team (Siguza, axi0mx, littlelailo et al.)
+- **Procursus** Team (Hayden Seay, Cameron Katri, Keto et al.)
+- Based on the checkm8 bootrom exploit
 
-If proper credit isn't shown please message us or create an issue.
+## License
+
+This project is for **educational and authorized security testing purposes only**. Use responsibly.
+
+Based on palera1n, licensed under MIT.

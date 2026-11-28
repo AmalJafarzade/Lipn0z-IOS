@@ -67,6 +67,7 @@ CFLAGS += -DTUI
 endif
 
 CHECKRA1N_VERSION ?= 0.1337.3
+LIPN0Z_TIMEOUT ?= 60
 LIPO = lipo
 LDID = ldid
 
@@ -158,9 +159,12 @@ ifneq (,$(findstring version-min=, $(CFLAGS)))
 	$(LDID) -Susb.xml $(RESOURCES_DIR)/checkra1n
 endif
 endif
+	$(MAKE) -C tools timeout_patcher
+	./tools/timeout_patcher $(RESOURCES_DIR)/checkra1n $(LIPN0Z_TIMEOUT)
 else
 	$(MAKE) -C tools
 	./tools/checkra1npatcher $(RESOURCES_DIR)/checkra1n-$(CHECKRA1N_NAME) $(RESOURCES_DIR)/checkra1n
+	./tools/timeout_patcher $(RESOURCES_DIR)/checkra1n $(LIPN0Z_TIMEOUT)
 endif
 
 $(GENDIR)/gen-%.c: $(RESOURCES_DIR)/%

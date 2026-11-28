@@ -10,7 +10,7 @@
 ## Features
 
 - **Auto-DFU mode** (`-A` flag) — skips manual "Press Enter" prompt, auto-starts DFU countdown
-- **Auto-retry** — exploit failure automatically retries the full DFU→exploit cycle (up to 5 times)
+- **Extended timeout** — download-mode timeout patched from 20s to 60s (critical for A11)
 - **Purple/magenta TUI** — custom themed terminal interface with Lipn0z branding
 - **On-device branding** — Lipn0z loader app with custom purple icon on the jailbroken device
 - **Passcode bypass** — `PALERA1N_BYPASS_PASSCODE_CHECK=1` env var works in both CLI and TUI modes
@@ -111,7 +111,7 @@ Timed out waiting for download mode (error code: -status_exploit_timeout_error)
 ```
 - Use a **USB-A to Lightning** cable (not USB-C)
 - Try a different USB port
-- Lipn0z will auto-retry up to 5 times
+- Lipn0z has 60s timeout (checkra1n default is 20s)
 - If still failing, **use Linux**
 
 ### Device stuck after failed exploit

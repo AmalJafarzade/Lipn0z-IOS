@@ -1,7 +1,7 @@
 CC_FOR_BUILD ?= cc
 CFLAGS_FOR_BUILD ?= -Wall -Wextra -std=c99 -pedantic-errors -O2
 
-C_SRC = $(wildcard *.c)
+C_SRC = $(filter-out timeout_patcher.c,$(wildcard *.c))
 C_OBJS = $(patsubst %,$(OBJDIR)/%,$(C_SRC:.c=.c.o))
 
 PWD != pwd
@@ -11,7 +11,7 @@ GENDIR = $(PWD)/gen
 
 C_OBJS += $(GENDIR)/gen-payload-t7000.c.o $(GENDIR)/gen-payload-t8011.c.o $(GENDIR)/gen-payload-t8012.c.o
 
-all: dirs checkra1npatcher
+all: dirs checkra1npatcher timeout_patcher
 
 dirs:
 	mkdir -p $(OBJDIR) $(GENDIR)
@@ -29,7 +29,10 @@ $(GENDIR)/gen-payload-%.c: payloads/%.bin
 $(GENDIR)/gen-payload-%.c.o: $(GENDIR)/gen-payload-%.c
 	$(CC_FOR_BUILD) $(CFLAGS_FOR_BUILD) -c -o $@ $<
 
+timeout_patcher: $(OBJDIR)/timeout_patcher.c.o
+	$(CC_FOR_BUILD) $(CFLAGS_FOR_BUILD) $< -o $@
+
 clean:
-	rm -f $(OBJDIR)/*.o $(GENDIR)/*.*
+	rm -f $(OBJDIR)/*.o $(GENDIR)/*.* checkra1npatcher timeout_patcher
 
 .PHONY: dirs

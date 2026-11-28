@@ -81,7 +81,17 @@ CFLAGS += -flto=full -g
 LDFLAGS += -Wl,-object_path_lto,obj/lto.o
 else
 USE_LIBUSB = 1
-CFLAGS += -I../include -I. -Wno-unknown-pragmas
+CFLAGS += -I../include -I. -Wno-unknown-pragmas -Wno-unused-parameter -Wno-unused-variable
+BUILD_TAG ?= lipn0z-v1
+BUILD_NUMBER ?= 1
+BUILD_BRANCH ?= main
+BUILD_COMMIT ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo unknown)
+BUILD_STYLE ?= DEV
+PALERAIN_VERSION ?= 2.1-lipn0z
+CFLAGS += -DBUILD_TAG=\"$(BUILD_TAG)\" -DBUILD_NUMBER=\"$(BUILD_NUMBER)\"
+CFLAGS += -DBUILD_BRANCH=\"$(BUILD_BRANCH)\" -DBUILD_COMMIT=\"$(BUILD_COMMIT)\"
+CFLAGS += -DBUILD_STYLE=\"$(BUILD_STYLE)\" -DPALERAIN_VERSION=\"$(PALERAIN_VERSION)\"
+CFLAGS += -DHAVE_LIBIMOBILEDEVICE
 LIBS += -limobiledevice-1.0 -lirecovery-1.0 -lusbmuxd-2.0 -limobiledevice-glue-1.0 -lplist-2.0
 LIBS += -lmbedtls -lmbedcrypto -lmbedx509 -lreadline -lpthread -lm
 ifeq ($(TUI),1)

@@ -5,8 +5,13 @@ CC ?= cc
 CFLAGS += -isystem $(DEP)/include -I$(SRC)/include -I$(SRC) -D_XOPEN_SOURCE=500
 CFLAGS += -Wall -Wextra -Wno-unused-parameter -DPALERAIN_VERSION=\"2.1-lipn0z\" -DHAVE_LIBIMOBILEDEVICE
 CFLAGS += -Wno-unused-variable -I$(SRC)/src -std=c99 -pedantic-errors -D_C99_SOURCE -D_POSIX_C_SOURCE=200112L
+ifeq ($(TARGET_OS),Linux)
+LIBS += -limobiledevice-1.0 -lirecovery-1.0 -lusbmuxd-2.0
+LIBS += -limobiledevice-glue-1.0 -lplist-2.0 -pthread -lm
+else
 LIBS += $(DEP)/lib/libimobiledevice-1.0.a $(DEP)/lib/libirecovery-1.0.a $(DEP)/lib/libusbmuxd-2.0.a
 LIBS += $(DEP)/lib/libimobiledevice-glue-1.0.a $(DEP)/lib/libplist-2.0.a -pthread -lm
+endif
 ifeq ($(TARGET_OS),)
 TARGET_OS = $(shell uname -s)
 UNAME = $(TARGET_OS)
@@ -24,11 +29,15 @@ else
 CFLAGS += -fdata-sections -ffunction-sections
 LDFLAGS += -Wl,--gc-sections
 endif
+ifeq ($(TARGET_OS),Linux)
+LIBS += -lmbedtls -lmbedcrypto -lmbedx509 -lreadline
+else
 LIBS += $(DEP)/lib/libmbedtls.a $(DEP)/lib/libmbedcrypto.a $(DEP)/lib/libmbedx509.a $(DEP)/lib/libreadline.a
+endif
 
 ifeq ($(TUI),1)
 ifeq ($(TARGET_OS),Linux)
-LIBS += $(DEP)/lib/libgpm.a
+LIBS += -lgpm -lncurses
 endif
 endif
 
@@ -51,7 +60,7 @@ LIBS += -lc
 
 ifeq ($(TARGET_OS),Linux)
 ifneq ($(shell echo '$(BUILD_STYLE)' | grep -q '[A-Z]\+SAN' && echo 1),1)
-LDFLAGS += -static -no-pie
+LDFLAGS += -no-pie
 endif
 endif
 

@@ -204,18 +204,11 @@ $(RESOURCES_DIR)/ramdisk.dmg:
 	curl -Lfo $@ https://cdn.nickchan.lol/palera1n/c-rewrite/deps/ramdisk.dmg
 
 $(RESOURCES_DIR)/binpack.dmg:
-	curl -Lfo $@ https://cdn.nickchan.lol/palera1n/c-rewrite/deps/binpack.dmg
-	@echo "[Lipn0z] Injecting Lipn0z loader into binpack..."
-	@if [ -f ../lipn0z-loader/loader.dmg ]; then \
-		cp $@ $@.orig; \
-		hdiutil convert $@ -format UDRW -o $@.rw; \
-		rm -f $@; \
-		hdiutil attach $@.rw -readwrite -mountpoint /tmp/lipn0z-binpack; \
-		cp ../lipn0z-loader/loader.dmg /tmp/lipn0z-binpack/loader.dmg; \
-		hdiutil detach /tmp/lipn0z-binpack; \
-		hdiutil convert $@.rw -format UDZO -o $@; \
-		rm -f $@.rw $@.orig; \
-		echo "[Lipn0z] Loader injected successfully"; \
+	@if [ -f ../lipn0z-loader/binpack.dmg ]; then \
+		echo "[Lipn0z] Using pre-built binpack with Lipn0z loader"; \
+		cp ../lipn0z-loader/binpack.dmg $@; \
+	else \
+		curl -Lfo $@ https://cdn.nickchan.lol/palera1n/c-rewrite/deps/binpack.dmg; \
 	fi
 
 $(RESOURCES_DIR)/Pongo.bin:

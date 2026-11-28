@@ -10,6 +10,11 @@ CFLAGS_FOR_BUILD = -Wall -Wextra -std=c99 -pedantic-errors -O2
 export RESOURCES_DIR OBJDIR GENDIR
 
 C_SRC = $(wildcard *.c)
+ifeq ($(TARGET_OS),Darwin)
+C_SRC := $(filter-out usb_libusb.c,$(C_SRC))
+else
+C_SRC := $(filter-out usb_iokit.c,$(C_SRC))
+endif
 OBJS = $(patsubst %,$(OBJDIR)/%,$(C_SRC:.c=.c.o))
 
 ifeq ($(NO_EMBED_HELPER),1)
@@ -76,11 +81,21 @@ CFLAGS += -flto=full -g
 LDFLAGS += -Wl,-object_path_lto,obj/lto.o
 else
 USE_LIBUSB = 1
+CFLAGS += -I../include -I. -Wno-unknown-pragmas
+LIBS += -limobiledevice-1.0 -lirecovery-1.0 -lusbmuxd-2.0 -limobiledevice-glue-1.0 -lplist-2.0
+LIBS += -lmbedtls -lmbedcrypto -lmbedx509 -lreadline -lpthread -lm
+ifeq ($(TUI),1)
+LIBS += -lgpm -lncurses
+endif
 endif
 
 ifeq ($(USE_LIBUSB),1)
 CFLAGS += -DUSE_LIBUSB=1
+ifeq ($(TARGET_OS),Darwin)
 LIBS += $(DEP)/lib/libusb-1.0.a
+else
+LIBS += -lusb-1.0
+endif
 endif
 
 ifneq ($(ROOTFUL),0)

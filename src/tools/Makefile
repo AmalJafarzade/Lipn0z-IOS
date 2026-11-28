@@ -1,3 +1,6 @@
+CC_FOR_BUILD ?= cc
+CFLAGS_FOR_BUILD ?= -Wall -Wextra -std=c99 -pedantic-errors -O2
+
 C_SRC = $(wildcard *.c)
 C_OBJS = $(patsubst %,$(OBJDIR)/%,$(C_SRC:.c=.c.o))
 

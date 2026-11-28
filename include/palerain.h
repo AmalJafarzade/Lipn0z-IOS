@@ -199,6 +199,7 @@ int autoboot_cmd(const uint64_t ecid);
 int exitrecv_cmd(const uint64_t ecid);
 
 int exec_checkra1n(void);
+void lipn0z_prepare_usb(void);
 int override_file(override_file_t *finfo, niarelap_file_t** orig, unsigned int *orig_len, char *filename);
 void* pongo_helper(void* ptr);
 const unsigned char *

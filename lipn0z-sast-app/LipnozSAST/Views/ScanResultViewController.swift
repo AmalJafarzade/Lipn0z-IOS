@@ -3,11 +3,20 @@ import UIKit
 class ScanResultViewController: UITableViewController {
 	private var result: ScanResult?
 	private var groupedFindings: [(String, [Finding])] = []
-	private let appPath: String
+	private let appPath: String?
+	private let preloadedResult: ScanResult?
 
 	init(appPath: String) {
 		self.appPath = appPath
+		self.preloadedResult = nil
 		super.init(style: .insetGrouped)
+	}
+
+	init(result: ScanResult) {
+		self.preloadedResult = result
+		self.appPath = nil
+		super.init(style: .insetGrouped)
+		self.title = result.appName
 	}
 
 	required init?(coder: NSCoder) { fatalError() }
@@ -18,19 +27,27 @@ class ScanResultViewController: UITableViewController {
 		tableView.backgroundColor = SASTheme.darkBg
 		tableView.separatorColor = SASTheme.accentPurple.withAlphaComponent(0.15)
 
-		let spinner = UIActivityIndicatorView(style: .large)
-		spinner.color = SASTheme.accentPurple
-		spinner.startAnimating()
-		tableView.backgroundView = spinner
+		if let r = preloadedResult {
+			self.result = r
+			self.title = r.appName
+			groupFindings()
+			tableView.reloadData()
+		} else if let path = appPath {
+			let spinner = UIActivityIndicatorView(style: .large)
+			spinner.color = SASTheme.accentPurple
+			spinner.startAnimating()
+			tableView.backgroundView = spinner
 
-		DispatchQueue.global().async {
-			let scanResult = AppScanner.scan(appPath: self.appPath)
-			DispatchQueue.main.async {
-				spinner.stopAnimating()
-				self.result = scanResult
-				self.title = scanResult.appName
-				self.groupFindings()
-				self.tableView.reloadData()
+			DispatchQueue.global().async {
+				let scanResult = AppScanner.scan(appPath: path)
+				DispatchQueue.main.async {
+					spinner.stopAnimating()
+					self.tableView.backgroundView = nil
+					self.result = scanResult
+					self.title = scanResult.appName
+					self.groupFindings()
+					self.tableView.reloadData()
+				}
 			}
 		}
 	}
@@ -44,7 +61,6 @@ class ScanResultViewController: UITableViewController {
 		groupedFindings = dict.sorted { $0.value.first!.severity < $1.value.first!.severity }
 	}
 
-	// MARK: - Header (summary)
 	override func numberOfSections(in tableView: UITableView) -> Int {
 		result == nil ? 0 : 1 + groupedFindings.count
 	}
@@ -100,7 +116,7 @@ class ScanResultViewController: UITableViewController {
 
 		let countsStack = UIStackView()
 		countsStack.axis = .horizontal
-		countsStack.spacing = 12
+		countsStack.spacing = 8
 		countsStack.distribution = .fillEqually
 
 		let badges: [(String, Int, UIColor)] = [

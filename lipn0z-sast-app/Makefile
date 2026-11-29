@@ -42,6 +42,7 @@ $(APP_DIR)/$(APP_NAME): $(SWIFT_FILES)
 	$(SWIFTC) $(SWIFTFLAGS) -module-name $(APP_NAME) -o $@ $(SWIFT_FILES)
 	cp Info.plist $(APP_DIR)/Info.plist
 	cp LaunchScreen.storyboard $(APP_DIR)/
+	cp icons/*.png $(APP_DIR)/ 2>/dev/null || true
 	ldid -Ssast.entitlements $(APP_DIR)/$(APP_NAME)
 
 deb: app

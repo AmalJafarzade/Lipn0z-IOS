@@ -1,4 +1,5 @@
 import UIKit
+import UniformTypeIdentifiers
 
 class IPAScanViewController: UIViewController, UIDocumentPickerDelegate {
 
@@ -74,7 +75,8 @@ class IPAScanViewController: UIViewController, UIDocumentPickerDelegate {
 	}
 
 	@objc private func importTapped() {
-		let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.init(filenameExtension: "ipa")!], asCopy: true)
+		let ipaType = UTType(filenameExtension: "ipa") ?? UTType.zip
+		let picker = UIDocumentPickerViewController(forOpeningContentTypes: [ipaType, .zip, .archive], asCopy: true)
 		picker.delegate = self
 		present(picker, animated: true)
 	}
@@ -135,9 +137,7 @@ class IPAScanViewController: UIViewController, UIDocumentPickerDelegate {
 			DispatchQueue.main.async {
 				self.statusLabel.text = "Done! \(result.findings.count) findings"
 				self.importButton.isEnabled = true
-				let vc = ScanResultViewController(appPath: result.appPath)
-				// Pass result directly since path is gone
-				vc.title = result.appName
+				let vc = ScanResultViewController(result: result)
 				self.navigationController?.pushViewController(vc, animated: true)
 			}
 		}

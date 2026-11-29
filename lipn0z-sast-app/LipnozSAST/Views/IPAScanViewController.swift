@@ -11,32 +11,15 @@ class IPAScanViewController: UIViewController, UIDocumentPickerDelegate {
 		title = "IPA Scan"
 		view.backgroundColor = SASTheme.darkBg
 
-		let stack = UIStackView()
-		stack.axis = .vertical
-		stack.spacing = 20
-		stack.alignment = .center
-		stack.translatesAutoresizingMaskIntoConstraints = false
-		view.addSubview(stack)
-
-		NSLayoutConstraint.activate([
-			stack.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-			stack.centerYAnchor.constraint(equalTo: view.centerYAnchor),
-			stack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 40),
-			stack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -40),
-		])
-
 		let iconView = UIImageView(image: UIImage(systemName: "doc.zipper"))
 		iconView.tintColor = SASTheme.accentPurple
 		iconView.contentMode = .scaleAspectFit
-		iconView.translatesAutoresizingMaskIntoConstraints = false
-		iconView.heightAnchor.constraint(equalToConstant: 60).isActive = true
-		stack.addArrangedSubview(iconView)
 
 		let titleLabel = UILabel()
 		titleLabel.text = "Import IPA"
 		titleLabel.font = .systemFont(ofSize: 22, weight: .bold)
 		titleLabel.textColor = .white
-		stack.addArrangedSubview(titleLabel)
+		titleLabel.textAlignment = .center
 
 		let descLabel = UILabel()
 		descLabel.text = "Select an IPA file to scan for security vulnerabilities"
@@ -44,7 +27,6 @@ class IPAScanViewController: UIViewController, UIDocumentPickerDelegate {
 		descLabel.textColor = SASTheme.accentPurple.withAlphaComponent(0.6)
 		descLabel.textAlignment = .center
 		descLabel.numberOfLines = 0
-		stack.addArrangedSubview(descLabel)
 
 		importButton.setTitle("  Choose IPA File", for: .normal)
 		importButton.setImage(UIImage(systemName: "folder.badge.plus"), for: .normal)
@@ -53,37 +35,48 @@ class IPAScanViewController: UIViewController, UIDocumentPickerDelegate {
 		importButton.setTitleColor(.white, for: .normal)
 		importButton.tintColor = .white
 		importButton.layer.cornerRadius = 12
-		importButton.translatesAutoresizingMaskIntoConstraints = false
-		importButton.heightAnchor.constraint(equalToConstant: 48).isActive = true
-		importButton.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
 		importButton.addTarget(self, action: #selector(importTapped), for: .touchUpInside)
-		stack.addArrangedSubview(importButton)
 
 		statusLabel.font = .systemFont(ofSize: 13)
 		statusLabel.textColor = SASTheme.accentPurple.withAlphaComponent(0.5)
 		statusLabel.textAlignment = .center
 		statusLabel.numberOfLines = 0
-		stack.addArrangedSubview(statusLabel)
 
-		// Path-based import
 		let pathButton = UIButton(type: .system)
 		pathButton.setTitle("Enter IPA Path", for: .normal)
 		pathButton.titleLabel?.font = .systemFont(ofSize: 14)
 		pathButton.setTitleColor(SASTheme.accentPurple.withAlphaComponent(0.7), for: .normal)
 		pathButton.addTarget(self, action: #selector(enterPath), for: .touchUpInside)
-		stack.addArrangedSubview(pathButton)
+
+		let stack = UIStackView(arrangedSubviews: [iconView, titleLabel, descLabel, importButton, statusLabel, pathButton])
+		stack.axis = .vertical
+		stack.spacing = 20
+		stack.alignment = .fill
+		stack.translatesAutoresizingMaskIntoConstraints = false
+		view.addSubview(stack)
+
+		iconView.translatesAutoresizingMaskIntoConstraints = false
+		importButton.translatesAutoresizingMaskIntoConstraints = false
+
+		NSLayoutConstraint.activate([
+			stack.centerYAnchor.constraint(equalTo: view.centerYAnchor),
+			stack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 40),
+			stack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -40),
+			iconView.heightAnchor.constraint(equalToConstant: 60),
+			importButton.heightAnchor.constraint(equalToConstant: 48),
+		])
 	}
 
 	@objc private func importTapped() {
-		let ipaType = UTType(filenameExtension: "ipa") ?? UTType.zip
-		let picker = UIDocumentPickerViewController(forOpeningContentTypes: [ipaType, .zip, .archive], asCopy: true)
+		let types: [UTType] = [.zip, .archive, .data]
+		let picker = UIDocumentPickerViewController(forOpeningContentTypes: types, asCopy: true)
 		picker.delegate = self
 		present(picker, animated: true)
 	}
 
 	@objc private func enterPath() {
 		let alert = UIAlertController(title: "IPA Path", message: "Enter full path to .ipa file", preferredStyle: .alert)
-		alert.addTextField { $0.placeholder = "/var/mobile/Documents/app.ipa"; $0.keyboardType = .URL }
+		alert.addTextField { $0.placeholder = "/var/mobile/Documents/app.ipa" }
 		alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
 		alert.addAction(UIAlertAction(title: "Scan", style: .default) { _ in
 			guard let path = alert.textFields?.first?.text, !path.isEmpty else { return }
@@ -102,12 +95,10 @@ class IPAScanViewController: UIViewController, UIDocumentPickerDelegate {
 		importButton.isEnabled = false
 
 		DispatchQueue.global().async {
-			// Extract IPA manually
 			let fm = FileManager.default
 			let tmpDir = NSTemporaryDirectory() + "lipn0z-sast-\(UUID().uuidString)"
 			try? fm.createDirectory(atPath: tmpDir, withIntermediateDirectories: true)
 
-			// Use unzip via posix_spawn
 			var pid: pid_t = 0
 			let args: [UnsafeMutablePointer<CChar>?] = [
 				strdup("/usr/bin/unzip"), strdup("-q"), strdup("-o"),

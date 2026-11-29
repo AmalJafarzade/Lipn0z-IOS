@@ -1,0 +1,8 @@
+Package: com.lipn0z.sast
+Name: Lipn0z SAST
+Version: 1.0
+Architecture: iphoneos-arm
+Description: Static App Security Tester - Scan installed apps for security vulnerabilities
+Author: godfuzzer
+Maintainer: godfuzzer
+Section: Security

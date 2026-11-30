@@ -139,9 +139,17 @@ class IPAScanViewController: UIViewController, UIDocumentPickerDelegate, UITable
 	// MARK: - Document Picker
 
 	func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+		let fm = FileManager.default
 		for url in urls {
 			let name = url.lastPathComponent
-			selectedIPAs.append((name: name, path: url.path))
+			// Copy to /tmp so root helper can access it
+			let dest = "/tmp/lipn0z-ipa-\(name)"
+			try? fm.removeItem(atPath: dest)
+			if let _ = try? fm.copyItem(atPath: url.path, toPath: dest) {
+				selectedIPAs.append((name: name, path: dest))
+			} else {
+				selectedIPAs.append((name: name, path: url.path))
+			}
 		}
 		updateUI()
 	}

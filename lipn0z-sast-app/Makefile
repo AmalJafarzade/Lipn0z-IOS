@@ -1,5 +1,5 @@
 APP_NAME = LipnozSAST
-BUNDLE_ID = com.lipn0z.sast
+BUNDLE_ID = com.lipn0z.sast-app
 VERSION = 1.0
 MIN_IOS = 15.0
 

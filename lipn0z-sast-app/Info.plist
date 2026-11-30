@@ -9,7 +9,7 @@
 	<key>CFBundleExecutable</key>
 	<string>LipnozSAST</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.lipn0z.sast</string>
+	<string>com.lipn0z.sast-app</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>

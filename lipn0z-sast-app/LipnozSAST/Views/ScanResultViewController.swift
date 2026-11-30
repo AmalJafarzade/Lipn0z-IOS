@@ -108,11 +108,51 @@ class ScanResultViewController: UITableViewController {
 			stack.bottomAnchor.constraint(equalTo: cell.contentView.bottomAnchor, constant: -12),
 		])
 
+		let scoreRow = UIStackView()
+		scoreRow.axis = .horizontal
+		scoreRow.spacing = 12
+		scoreRow.alignment = .center
+
+		let scoreLabel = UILabel()
+		scoreLabel.text = r.score
+		scoreLabel.font = .monospacedSystemFont(ofSize: 48, weight: .black)
+		scoreLabel.textColor = r.scoreColor
+		scoreLabel.textAlignment = .center
+		scoreLabel.translatesAutoresizingMaskIntoConstraints = false
+		scoreLabel.widthAnchor.constraint(equalToConstant: 80).isActive = true
+
+		let scoreInfo = UIStackView()
+		scoreInfo.axis = .vertical
+		scoreInfo.spacing = 2
+
+		let gradeLabel = UILabel()
+		gradeLabel.text = "Security Score"
+		gradeLabel.font = .systemFont(ofSize: 14, weight: .semibold)
+		gradeLabel.textColor = .white
+
 		let infoLabel = UILabel()
 		infoLabel.text = "\(r.bundleId) • v\(r.version)"
-		infoLabel.font = .systemFont(ofSize: 13)
+		infoLabel.font = .systemFont(ofSize: 12)
 		infoLabel.textColor = SASTheme.accentPurple.withAlphaComponent(0.6)
-		stack.addArrangedSubview(infoLabel)
+
+		let totalLabel = UILabel()
+		totalLabel.text = "\(r.findings.count) findings • \(r.totalIssues) issues"
+		totalLabel.font = .systemFont(ofSize: 12)
+		totalLabel.textColor = SASTheme.accentPurple.withAlphaComponent(0.5)
+
+		scoreInfo.addArrangedSubview(gradeLabel)
+		scoreInfo.addArrangedSubview(infoLabel)
+		scoreInfo.addArrangedSubview(totalLabel)
+
+		scoreRow.addArrangedSubview(scoreLabel)
+		scoreRow.addArrangedSubview(scoreInfo)
+		stack.addArrangedSubview(scoreRow)
+
+		let divider = UIView()
+		divider.backgroundColor = SASTheme.accentPurple.withAlphaComponent(0.15)
+		divider.translatesAutoresizingMaskIntoConstraints = false
+		divider.heightAnchor.constraint(equalToConstant: 1).isActive = true
+		stack.addArrangedSubview(divider)
 
 		let countsStack = UIStackView()
 		countsStack.axis = .horizontal

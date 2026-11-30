@@ -46,12 +46,16 @@ $(APP_DIR)/$(APP_NAME): $(SWIFT_FILES)
 	cp icons/*.png $(APP_DIR)/ 2>/dev/null || true
 	ldid -Ssast.entitlements $(APP_DIR)/$(APP_NAME)
 
-deb: app
+$(BUILD_DIR)/lipn0z-install: install-helper.c
+	xcrun --sdk iphoneos clang -arch arm64 -miphoneos-version-min=$(MIN_IOS) -isysroot $(SDK) -o $@ install-helper.c
+	ldid -S $@
+
+deb: app $(BUILD_DIR)/lipn0z-install
 	@mkdir -p $(DEB_DIR)/DEBIAN
 	@mkdir -p $(DEB_DIR)/Applications
 	@mkdir -p $(DEB_DIR)/usr/local/bin
 	@cp -R $(APP_DIR) $(DEB_DIR)/Applications/
-	@cp install-helper.sh $(DEB_DIR)/usr/local/bin/lipn0z-install
+	@cp $(BUILD_DIR)/lipn0z-install $(DEB_DIR)/usr/local/bin/lipn0z-install
 	@chmod 6755 $(DEB_DIR)/usr/local/bin/lipn0z-install
 	@cp postinst $(DEB_DIR)/DEBIAN/postinst
 	@chmod 755 $(DEB_DIR)/DEBIAN/postinst

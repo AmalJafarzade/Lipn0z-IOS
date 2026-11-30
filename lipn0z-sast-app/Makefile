@@ -13,6 +13,7 @@ SWIFT_FILES = \
 	LipnozSAST/Theme/SASTheme.swift \
 	LipnozSAST/Scanner/Finding.swift \
 	LipnozSAST/Scanner/AppScanner.swift \
+	LipnozSAST/Scanner/IPAInstaller.swift \
 	LipnozSAST/Views/MainTabController.swift \
 	LipnozSAST/Views/AppListViewController.swift \
 	LipnozSAST/Views/ScanResultViewController.swift \

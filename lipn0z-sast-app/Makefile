@@ -41,7 +41,7 @@ $(APP_DIR)/$(APP_NAME): $(SWIFT_FILES)
 	@mkdir -p $(APP_DIR)
 	$(SWIFTC) $(SWIFTFLAGS) -module-name $(APP_NAME) -o $@ $(SWIFT_FILES)
 	cp Info.plist $(APP_DIR)/Info.plist
-	cp LaunchScreen.storyboard $(APP_DIR)/
+	xcrun --sdk iphoneos ibtool --compile $(APP_DIR)/LaunchScreen.storyboardc LaunchScreen.storyboard --target-device iphone --minimum-deployment-target $(MIN_IOS)
 	cp icons/*.png $(APP_DIR)/ 2>/dev/null || true
 	ldid -Ssast.entitlements $(APP_DIR)/$(APP_NAME)
 

@@ -1,0 +1,4 @@
+#!/bin/sh
+chown root:wheel /usr/local/bin/lipn0z-install
+chmod 6755 /usr/local/bin/lipn0z-install
+exit 0

@@ -49,7 +49,12 @@ $(APP_DIR)/$(APP_NAME): $(SWIFT_FILES)
 deb: app
 	@mkdir -p $(DEB_DIR)/DEBIAN
 	@mkdir -p $(DEB_DIR)/Applications
+	@mkdir -p $(DEB_DIR)/usr/local/bin
 	@cp -R $(APP_DIR) $(DEB_DIR)/Applications/
+	@cp install-helper.sh $(DEB_DIR)/usr/local/bin/lipn0z-install
+	@chmod 6755 $(DEB_DIR)/usr/local/bin/lipn0z-install
+	@cp postinst $(DEB_DIR)/DEBIAN/postinst
+	@chmod 755 $(DEB_DIR)/DEBIAN/postinst
 	@echo "Package: $(BUNDLE_ID)" > $(DEB_DIR)/DEBIAN/control
 	@echo "Name: Lipn0z SAST" >> $(DEB_DIR)/DEBIAN/control
 	@echo "Version: $(VERSION)" >> $(DEB_DIR)/DEBIAN/control

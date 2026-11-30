@@ -2,70 +2,55 @@ import Foundation
 
 class IPAInstaller {
 
-	static func install(ipaPath: String) -> Bool {
-		let fm = FileManager.default
-		let tmpDir = NSTemporaryDirectory() + "lipn0z-install-\(UUID().uuidString)"
-
-		defer { try? fm.removeItem(atPath: tmpDir) }
-		try? fm.createDirectory(atPath: tmpDir, withIntermediateDirectories: true)
-
-		// Extract IPA
-		if !spawn("/usr/bin/unzip", ["-q", "-o", ipaPath, "-d", tmpDir]) { return false }
-
-		let payloadPath = "\(tmpDir)/Payload"
-		guard let entries = try? fm.contentsOfDirectory(atPath: payloadPath),
-			  let appDir = entries.first(where: { $0.hasSuffix(".app") }) else { return false }
-
-		let appName = appDir
-		let srcApp = "\(payloadPath)/\(appDir)"
-		let destApp = "/Applications/\(appName)"
-
-		// Remove old version if exists
-		if fm.fileExists(atPath: destApp) {
-			try? fm.removeItem(atPath: destApp)
-		}
-
-		// Copy to /Applications
-		do {
-			try fm.copyItem(atPath: srcApp, toPath: destApp)
-		} catch {
-			return false
-		}
-
-		// Fix permissions
-		spawn("/bin/chmod", ["-R", "755", destApp])
-
-		// Sign with ldid if available
-		let plistPath = "\(destApp)/Info.plist"
-		if let plist = NSDictionary(contentsOfFile: plistPath) as? [String: Any],
-		   let exec = plist["CFBundleExecutable"] as? String {
-			let binPath = "\(destApp)/\(exec)"
-			if fm.fileExists(atPath: "/usr/bin/ldid") {
-				spawn("/usr/bin/ldid", ["-S", binPath])
-			} else if fm.fileExists(atPath: "/usr/local/bin/ldid") {
-				spawn("/usr/local/bin/ldid", ["-S", binPath])
-			}
-		}
-
-		// Refresh SpringBoard cache
-		if fm.fileExists(atPath: "/usr/bin/uicache") {
-			spawn("/usr/bin/uicache", ["-p", destApp])
-		}
-
-		return fm.fileExists(atPath: destApp)
+	struct Result {
+		let success: Bool
+		let message: String
 	}
 
-	@discardableResult
-	private static func spawn(_ path: String, _ args: [String]) -> Bool {
+	static func install(ipaPath: String) -> Result {
+		let fm = FileManager.default
+
+		guard fm.fileExists(atPath: ipaPath) else {
+			return Result(success: false, message: "IPA file not found at path")
+		}
+
+		// Use setuid root helper script
+		let helperPaths = ["/usr/local/bin/lipn0z-install", "/var/jb/usr/local/bin/lipn0z-install"]
+		guard let helper = helperPaths.first(where: { fm.fileExists(atPath: $0) }) else {
+			return Result(success: false, message: "Install helper not found. Reinstall Lipn0z SAST.")
+		}
+
+		let pipe = Pipe()
 		var pid: pid_t = 0
-		let cArgs = ([path] + args).map { strdup($0) } + [nil]
+		let cArgs = [strdup(helper), strdup(ipaPath), nil]
 		defer { cArgs.forEach { if let p = $0 { free(p) } } }
 
-		let ret = posix_spawn(&pid, path, nil, nil, cArgs, nil)
-		guard ret == 0 else { return false }
+		var fileActions: posix_spawn_file_actions_t?
+		posix_spawn_file_actions_init(&fileActions)
+		posix_spawn_file_actions_adddup2(&fileActions, pipe.fileHandleForWriting.fileDescriptor, STDOUT_FILENO)
+		posix_spawn_file_actions_adddup2(&fileActions, pipe.fileHandleForWriting.fileDescriptor, STDERR_FILENO)
+
+		let ret = posix_spawn(&pid, helper, &fileActions, nil, cArgs, nil)
+		posix_spawn_file_actions_destroy(&fileActions)
+		pipe.fileHandleForWriting.closeFile()
+
+		guard ret == 0 else {
+			return Result(success: false, message: "Failed to launch installer (error \(ret))")
+		}
 
 		var status: Int32 = 0
 		waitpid(pid, &status, 0)
-		return status == 0
+
+		let outputData = pipe.fileHandleForReading.readDataToEndOfFile()
+		let output = String(data: outputData, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+
+		let exitCode = (status >> 8) & 0xFF
+		if exitCode == 0 && output.hasPrefix("OK:") {
+			let msg = String(output.dropFirst(3)).trimmingCharacters(in: .whitespaces)
+			return Result(success: true, message: msg)
+		} else {
+			let errorMsg = output.hasPrefix("ERROR:") ? String(output.dropFirst(6)).trimmingCharacters(in: .whitespaces) : output
+			return Result(success: false, message: errorMsg.isEmpty ? "Unknown error (exit \(exitCode))" : errorMsg)
+		}
 	}
 }

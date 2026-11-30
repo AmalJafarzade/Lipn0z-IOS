@@ -257,14 +257,14 @@ class IPAScanViewController: UIViewController, UIDocumentPickerDelegate, UITable
 		let hud = showHUD("Installing \(name)...")
 
 		DispatchQueue.global().async {
-			let success = IPAInstaller.install(ipaPath: path)
+			let result = IPAInstaller.install(ipaPath: path)
 
 			DispatchQueue.main.async {
 				hud.removeFromSuperview()
-				if success {
-					self.showAlert("Installed", "\(name) has been installed successfully.")
+				if result.success {
+					self.showAlert("Installed", result.message)
 				} else {
-					self.showAlert("Install Failed", "Could not install \(name). Make sure the IPA is valid.")
+					self.showAlert("Install Failed", result.message)
 				}
 			}
 		}
@@ -277,20 +277,20 @@ class IPAScanViewController: UIViewController, UIDocumentPickerDelegate, UITable
 
 		DispatchQueue.global().async {
 			let result = AppScanner.scanIPA(at: path)
-			let installOk = IPAInstaller.install(ipaPath: path)
+			let installResult = IPAInstaller.install(ipaPath: path)
 
 			DispatchQueue.main.async {
 				hud.removeFromSuperview()
 				if let result = result {
 					let vc = ScanResultViewController(result: result)
-					if !installOk {
+					if !installResult.success {
 						vc.title = "\(result.appName) (install failed)"
 					}
 					self.navigationController?.pushViewController(vc, animated: true)
-				} else if installOk {
-					self.showAlert("Installed", "\(name) installed but scan failed.")
+				} else if installResult.success {
+					self.showAlert("Installed", installResult.message)
 				} else {
-					self.showAlert("Failed", "Both scan and install failed for \(name).")
+					self.showAlert("Failed", "Scan failed. Install: \(installResult.message)")
 				}
 			}
 		}
